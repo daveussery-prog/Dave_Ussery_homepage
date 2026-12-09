@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CBSC 5233: High-throughput Comparative Genomics — Spring 2027</title>
+<style>
+  :root {
+    --osu-orange: #FF6600;
+    --osu-dark:   #1a1a1a;
+    --osu-mid:    #444;
+    --osu-light:  #f7f4f0;
+    --osu-rule:   #e0dbd3;
+    --accent:     #8B2000;
+    --unit-bg:    #fff8f4;
+    --holiday:    #fff3cd;
+    --due:        #e8f4e8;
+    --fri:        #f0f4ff;
+    --link:       #0057a8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--osu-dark);
+    background: var(--osu-light);
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--osu-orange);
+    color: #fff;
+    padding: 2.5rem 2rem 2rem;
+    border-bottom: 4px solid var(--accent);
+  }
+  header h1 {
+    font-size: 1.75rem;
+    font-weight: bold;
+    letter-spacing: 0.01em;
+  }
+  header .subtitle {
+    font-size: 1.1rem;
+    margin-top: 0.4rem;
+    opacity: 0.92;
+    font-style: italic;
+  }
+  header .meta {
+    margin-top: 1rem;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.9rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    opacity: 0.95;
+  }
+  header .meta span::before { content: "▸ "; }
+
+  /* ── Nav ── */
+  nav {
+    background: var(--accent);
+    padding: 0.6rem 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+  }
+  nav a {
+    color: #ffd8b8;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.85rem;
+    text-decoration: none;
+    letter-spacing: 0.03em;
+  }
+  nav a:hover { color: #fff; text-decoration: underline; }
+
+  /* ── Layout ── */
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* ── Section headings ── */
+  h2 {
+    font-size: 1.3rem;
+    color: var(--accent);
+    border-bottom: 2px solid var(--osu-orange);
+    padding-bottom: 0.3rem;
+    margin: 2.5rem 0 1rem;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  h3 {
+    font-size: 1.05rem;
+    color: var(--osu-mid);
+    margin: 1.5rem 0 0.4rem;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+  }
+
+  /* ── Info blocks ── */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+    margin: 1rem 0;
+  }
+  .info-card {
+    background: #fff;
+    border: 1px solid var(--osu-rule);
+    border-left: 4px solid var(--osu-orange);
+    padding: 1rem 1.2rem;
+    border-radius: 3px;
+  }
+  .info-card .label {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--osu-orange);
+    margin-bottom: 0.3rem;
+  }
+  .info-card .value {
+    font-size: 0.95rem;
+    color: var(--osu-dark);
+  }
+  .info-card a { color: var(--link); }
+
+  /* ── Body text ── */
+  p { margin: 0.7rem 0; }
+  ul, ol { margin: 0.6rem 0 0.6rem 1.5rem; }
+  li { margin-bottom: 0.3rem; }
+
+  /* ── Grading table ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.9rem;
+    margin: 1rem 0;
+    background: #fff;
+  }
+  th {
+    background: var(--accent);
+    color: #fff;
+    padding: 0.6rem 0.9rem;
+    text-align: left;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+  td { padding: 0.55rem 0.9rem; border-bottom: 1px solid var(--osu-rule); }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: #fafafa; }
+
+  /* ── Assignment summary ── */
+  .hw-row {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.5rem 0.8rem;
+    border-bottom: 1px solid var(--osu-rule);
+    background: #fff;
+    font-size: 0.93rem;
+  }
+  .hw-row:first-child { border-radius: 3px 3px 0 0; }
+  .hw-row:last-child  { border-radius: 0 0 3px 3px; border-bottom: none; }
+  .hw-tag {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--osu-orange);
+    padding: 0.1rem 0.5rem;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  .hw-date {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.82rem;
+    color: var(--osu-mid);
+    min-width: 100px;
+  }
+
+  /* ── Schedule ── */
+  .unit-header {
+    background: var(--osu-orange);
+    color: #fff;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 0.5rem 1rem;
+    margin-top: 2rem;
+    border-radius: 3px 3px 0 0;
+  }
+
+  .week-block {
+    background: #fff;
+    border: 1px solid var(--osu-rule);
+    border-top: none;
+    margin-bottom: 0;
+  }
+  .week-block + .week-block { border-top: none; }
+
+  .week-label {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--osu-orange);
+    background: var(--unit-bg);
+    padding: 0.4rem 1rem;
+    border-bottom: 1px solid var(--osu-rule);
+  }
+
+  .day-row {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    border-bottom: 1px solid var(--osu-rule);
+    min-height: 48px;
+  }
+  .day-row:last-child { border-bottom: none; }
+
+  .day-label {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.6rem 1rem;
+    border-right: 1px solid var(--osu-rule);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .day-label .dow { color: var(--osu-orange); }
+  .day-label .date { color: var(--osu-mid); font-weight: 400; font-size: 0.78rem; }
+
+  .day-content {
+    padding: 0.6rem 1rem;
+    font-size: 0.9rem;
+  }
+  .day-content .topic {
+    font-weight: 600;
+    color: var(--osu-dark);
+  }
+  .day-content .detail {
+    color: var(--osu-mid);
+    font-size: 0.85rem;
+    font-style: italic;
+    margin-top: 0.1rem;
+  }
+  .due-badge {
+    display: inline-block;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #2a6e2a;
+    background: #d4edda;
+    border: 1px solid #aed6ae;
+    padding: 0.05rem 0.4rem;
+    border-radius: 2px;
+    margin-top: 0.2rem;
+  }
+
+  .day-holiday { background: var(--holiday); }
+  .day-fri     { background: var(--fri); }
+
+  .spring-break {
+    background: #e8e0f8;
+    border: 1px solid #c9b8f0;
+    padding: 0.8rem 1rem;
+    text-align: center;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #4a2080;
+    margin: 0.5rem 0;
+    border-radius: 3px;
+  }
+
+  /* ── Policy sections ── */
+  .policy-box {
+    background: #fff;
+    border: 1px solid var(--osu-rule);
+    border-left: 4px solid var(--osu-orange);
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    border-radius: 0 3px 3px 0;
+    font-size: 0.93rem;
+  }
+
+  /* ── Footer ── */
+  footer {
+    background: var(--osu-dark);
+    color: #aaa;
+    text-align: center;
+    padding: 1.2rem;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.8rem;
+  }
+  footer a { color: #ccc; }
+
+  @media (max-width: 600px) {
+    header h1 { font-size: 1.3rem; }
+    .day-row { grid-template-columns: 80px 1fr; }
+    nav { gap: 0.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>CBSC 5233: High-throughput Comparative Genomics</h1>
+  <div class="subtitle">Department of Physiological Sciences &mdash; College of Veterinary Medicine &mdash; Oklahoma State University</div>
+  <div class="meta">
+    <span>Spring 2027</span>
+    <span>MWF 9:00&ndash;9:50 a.m.</span>
+    <span>Legacy Hall, Room 221</span>
+    <span>3 Credit Hours</span>
+  </div>
+</header>
+
+<nav>
+  <a href="#instructor">Instructor</a>
+  <a href="#description">Description</a>
+  <a href="#outcomes">Outcomes</a>
+  <a href="#assignments">Assignments</a>
+  <a href="#grading">Grading</a>
+  <a href="#schedule">Schedule</a>
+  <a href="#policies">Policies</a>
+</nav>
+
+<main>
+
+<!-- ══════════════════════════════════════════════
+     INSTRUCTOR
+     ══════════════════════════════════════════════ -->
+<h2 id="instructor">Instructor</h2>
+<div class="info-grid">
+  <div class="info-card">
+    <div class="label">Instructor of Record</div>
+    <div class="value">
+      <strong>David Ussery, Ph.D.</strong><br>
+      <a href="https://experts.okstate.edu/david.ussery">experts.okstate.edu/david.ussery</a>
+    </div>
+  </div>
+  <div class="info-card">
+    <div class="label">Email</div>
+    <div class="value"><a href="mailto:david.ussery@okstate.edu">david.ussery@okstate.edu</a><br>
+    Responses within 24 hours on weekdays.</div>
+  </div>
+  <div class="info-card">
+    <div class="label">Office</div>
+    <div class="value">Legacy Hall, Room 218A</div>
+  </div>
+  <div class="info-card">
+    <div class="label">Office Hours</div>
+    <div class="value">Mondays 1:00&ndash;3:00 p.m., and by appointment.</div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════
+     DESCRIPTION
+     ══════════════════════════════════════════════ -->
+<h2 id="description">Course Description</h2>
+
+<p>This course introduces the field of genomics, focusing on sequences as biological
+information and the flow of that information in living systems. The central question running
+through every unit is: <em>how do we scale comparison to millions of genomes and extract
+useful biological knowledge?</em></p>
+
+<p>Students will explore how disruptive innovations&mdash;especially third-generation,
+single-molecule, long-read sequencing&mdash;have made large-scale genomic projects
+accessible and cost-effective. The course covers methods for comparing genomes across
+various scales, from dozens to hundreds to millions, with an emphasis on the stunning
+diversity revealed by these comparisons and the importance of protein structural domains
+in understanding function.</p>
+
+<p>The course is project-based. Students will use the R-BioTools software suite to conduct
+their own comparative genomics analyses on a self-chosen set of microbial genomes, building
+a portfolio of figures and interpretations across the semester. All materials are provided
+through Canvas; there is no required textbook, though a PDF of the instructor&rsquo;s
+textbook&mdash;<em>Computing for Comparative Microbial Genomics</em> (Ussery, Wassenaar &amp; Borini,
+Springer 2009)&mdash;will be made available.</p>
+
+<h3>Prerequisites</h3>
+<ul>
+  <li>None required.</li>
+  <li>Basic knowledge of R is recommended but not required.</li>
+  <li>A basic understanding of molecular biology and genetics is helpful but not required.</li>
+</ul>
+
+
+<!-- ══════════════════════════════════════════════
+     OUTCOMES
+     ══════════════════════════════════════════════ -->
+<h2 id="outcomes">Course Learning Outcomes</h2>
+
+<ol>
+  <li><strong>Genomics Foundations.</strong> By January 29 (week 3), students will be able to explain the concept of genomes as biological information and describe the flow from DNA to proteins&mdash;including the vastly expanded sequence space created by epigenetic, post-transcriptional, and post-translational modifications&mdash;demonstrated by scoring at least 80% on weekly quizzes covering introductory genomics and bioinformatics.</li>
+
+  <li><strong>Phylogenetic Analysis with R-BioTools.</strong> By February 19 (week 6), students will construct and compare at least three 16S rRNA phylogenetic trees (species-only, diverse, combined datasets) using R-BioTools, and submit figures with a short written interpretation.</li>
+
+  <li><strong>Comparative Genome Analysis.</strong> By March 26 (week 10), students will calculate and visualize core- and pan-genomes for their dataset and provide a 1&ndash;2 paragraph analysis of biological implications. Graduate students will additionally compare results with one published pan-genome study.</li>
+
+  <li><strong>Genome Atlas Construction and Interpretation.</strong> By April 16 (week 13), students will generate at least three genome atlases (including AF074613 and AP018692) and predict the location of replication origins, supported by at least one reference to published work.</li>
+</ol>
+
+
+<!-- ══════════════════════════════════════════════
+     ASSIGNMENTS
+     ══════════════════════════════════════════════ -->
+<h2 id="assignments">Assignments &amp; Due Dates</h2>
+
+<p>Each student maintains their own personal set of genomes and R-BioTools figures, built
+up across the semester. Friday sessions are reserved for project discussion and
+troubleshooting. Major submissions are due before the start of class on the date indicated.</p>
+
+<div style="border:1px solid var(--osu-rule); border-radius:3px; overflow:hidden; margin:1rem 0;">
+  <div class="hw-row">
+    <span class="hw-tag">H1</span>
+    <span class="hw-date">Wed Feb 18</span>
+    <span>16S rRNA trees &mdash; species-only, diverse, and combined datasets</span>
+  </div>
+  <div class="hw-row">
+    <span class="hw-tag">H2</span>
+    <span class="hw-date">Fri Mar 05</span>
+    <span>BLAST matrix &mdash; species-only, diverse, and combined datasets</span>
+  </div>
+  <div class="hw-row">
+    <span class="hw-tag">H3</span>
+    <span class="hw-date">Fri Mar 26</span>
+    <span>Pan- and core-genome plots for all three genome sets</span>
+  </div>
+  <div class="hw-row">
+    <span class="hw-tag">H4</span>
+    <span class="hw-date">Fri Apr 02</span>
+    <span>Codon usage plots for all three genome sets</span>
+  </div>
+  <div class="hw-row">
+    <span class="hw-tag">H5</span>
+    <span class="hw-date">Fri Apr 16</span>
+    <span>Genome atlases: project set + GenBank accessions AF074613 and AP018692</span>
+  </div>
+  <div class="hw-row">
+    <span class="hw-tag" style="background:var(--accent);">FINAL</span>
+    <span class="hw-date">Wed May 6</span>
+    <span>Oral presentation + complete R-BioTools figure portfolio</span>
+  </div>
+</div>
+
+<p>You may extend the deadline of <strong>one assignment</strong> by up to two days without explanation&mdash;simply email to let me know. For larger issues (medical emergency, jury duty), contact me and we will make a plan together.</p>
+
+
+<!-- ══════════════════════════════════════════════
+     GRADING
+     ══════════════════════════════════════════════ -->
+<h2 id="grading">Grading</h2>
+
+<table>
+  <thead>
+    <tr><th>Assessment</th><th>Points</th><th>% of Grade</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>R-BioTools figures &amp; progress reports (H1&ndash;H5)</td><td>500</td><td>30%</td></tr>
+    <tr><td>Weekly quizzes (best 10 &times; 100 points)</td><td>1000</td><td>30%</td></tr>
+    <tr><td>Final project oral presentation</td><td>100</td><td>40%</td></tr>
+    <tr><td><strong>Total</strong></td><td><strong>1600</strong></td><td><strong>100%</strong></td></tr>
+  </tbody>
+</table>
+
+<table style="margin-top:0.5rem;">
+  <thead><tr><th>Percentage</th><th>Grade</th></tr></thead>
+  <tbody>
+    <tr><td>90&ndash;100%</td><td>A</td></tr>
+    <tr><td>80&ndash;89%</td><td>B</td></tr>
+    <tr><td>70&ndash;79%</td><td>C</td></tr>
+    <tr><td>60&ndash;69%</td><td>D</td></tr>
+    <tr><td>0&ndash;59%</td><td>F</td></tr>
+  </tbody>
+</table>
+
+<p>Weekly quizzes are posted on Canvas and due before the start of class on Monday (by 9:00 a.m.).
+Multiple attempts are allowed; after the first attempt, answers are shown. The best 10 scores count.
+Grades will not be rounded up.</p>
+
+
+<!-- ══════════════════════════════════════════════
+     SCHEDULE
+     ══════════════════════════════════════════════ -->
+<h2 id="schedule">Course Schedule</h2>
+<p>Mondays and Wednesdays are lectures. Fridays are reserved for project discussion and R-BioTools work sessions. Dates and topics are subject to revision; any changes will be announced in advance.</p>
+
+<!-- UNIT 1 -->
+<div class="unit-header">Unit 1 &mdash; Biological Information: What Is It?</div>
+
+<div class="week-block">
+  <div class="week-label">Week 1 &mdash; Jan 11 week</div>
+
+  <div class="day-row">
+    <div class="day-label"><span class="dow">Mon</span><span class="date">Jan 11</span></div>
+    <div class="day-content">
+      <div class="topic">Lecture 1: Sequences as biological information</div>
+      <div class="detail">Levels of organization: DNA &rarr; RNA &rarr; protein &rarr; networks &rarr; organelles (not living) // cells &rarr; tissues &rarr; organs &rarr; organism. What is bioinformatics? What is information? (Shannon, Bateson, DIKW)</div>
+    </div>
+  </div>
+
+  <div class="day-row">
+    <div class="day-label"><span class="dow">Wed</span><span class="date">Jan 13</span></div>
+    <div class="day-content">
+      <div class="topic">Lecture 2: The expanded alphabet &mdash; how much variation is there, really?</div>
+      <div class="detail">4 DNA bases &rarr; 50+ modified bases (epigenetics); 4 RNA bases &rarr; 170+ modifications; 20 amino acids &rarr; 200+ post-translational modifications. Avogadro&rsquo;s number of possible 10-mers. Biology is noisy &mdash; and the noise IS the signal.</div>
+    </div>
+  </div>
+
+  <div class="day-row day-fri">
+    <div class="day-label"><span class="dow">Fri</span><span class="date">Jan 15</span></div>
+    <div class="day-content">
+      <div class="topic">Project: Introduction &amp; organism selection</div>
+      <div class="detail">Students choose their genome sets. What makes a good comparative genomics dataset?</div>
+    </div>
+  </div>
+</div>
+
+<!-- UNIT 2 -->
+<div class="unit-header" style="margin-top:1rem;">Unit 2 &mdash; Viruses: What Is Life, and How Do We Scale?</div>
+
+<div class="week-block">
+  <div class="week-label">Week 2 &mdash; Jan 18 week</div>
+
+  <div class="day-row day-holiday">
+    <div class="day-label"><span class="dow">Mon</span><span class="date">Jan 18</span></div>
+    <div class="day-content">
+      <div class="topic">&#x1F4C5; University Holiday &mdash; No class (Martin Luther King Jr. Day)</div>
+    </div>
+  </div>
+
+  <div class="day-row">
+    <div class="day-label"><span class="dow">Wed</span><span class="date">Jan 20</span></div>
+    <div class="day-content">
+      <div class="topic">Lecture 3: What is life? Viruses as the test case</div>
+      <div class="detail">Viruses sit above the living/non-living divide &mdash; chemistry, not life, until they enter a cell. The Baltimore classification. Introduction to viral genomics.</div>
+    </div>
+  </div>
+
+  <div class="day-row day-fri">
+    <div class="day-label"><span class="dow">Fri</span><span class="date">Jan 22</span></div>
+    <div class="day-content">
+      <div class="topic">Project: Preliminary organism lists &mdash; discuss in class</div>
+    </div>
+  </div>
+</div>
+
+<div class="week-block">
+  <div class="week-label">Week 3 &mdash; Jan 25 week</div>
+
+  <div class="day-row">
+    <div class="day-label"><span class="dow">Mon</span><span class="date">Jan 25</span></div>
+    <div class="day-content">
+      <div class="topic">Lecture 4: Introduction to viral genome comparison</div>
+      <div class="detail">Genome size, composition, and structure across viral families. Why traditional alignment breaks down at scale. k-mer and oligomer frequency approaches.</div>
+    </div>
+  </div>
+
+  <div class="day-row">
+    <div class="day-label"><span class="dow">Wed</span><span class="date">Jan 27</span></div>
+    <div class="day-content">
+      <div class="topic">Lecture 5: Genomic epidemiology &mdash; from John Snow to whole-genome sequencing</div>
+      <div class="detail">The 1854 cholera map &rarr; PulseNet &rarr; WGS surveillance. How sequencing displaced gel electrophoresis at CDC. What &ldquo;genomic epidemiology&rdquo; actually means.</div>
+    </div>
+  </div>
+
+  <div class="day-row day-fri">
+    <div class="day-label"><span class="dow">Fri</span><span class="date">Jan 29</span></div>
+    <div class="day-content">
+      <div class="topic">Project: R-BioTools installation &amp; troubleshooting</div>
+    </div>
+  </div>
+</div>
+
+<div class="week-block">
+  <div class="week-label">Week 4 &mdash; Feb 1 week</div>
+
+  <div class="day-row">
+    <div class="day-label"><span class="dow">Mon</span><span class="date">Feb 01</span></div>
+    <div class="day-content">
+      <div class="topic">Lecture 6: SARS-CoV-2 &mdash; 20 million genomes</div>
+      <div class="detail">The GISAID dataset. What can you learn from 20 million nearly-identical sequences? Variants, sampling bias, the signal in rare events. How do you even store this?</div>
+    </div>
+  </div>
+
+  <div class="day-row">
+    <div class="day-label"><span class="dow">Wed</span><span class="date">Feb 03</span></div>
+    <div class="day-content">
+      <div class="topic">Lecture 7: SARS-CoV-2 &mdash; methods at scale</div>
+      <div class="detail">Dimensionality reduction (PCA, UMAP, dendrograms) on million-sequence datasets. What counts as a &ldquo;variant&rdquo; or a &ldquo;strain&rdquo;? When does sampling bias dominate the signal?</div>
+    </div>
+  </div>
+
+  <div class="day-row day-fri">
+    <div class="day-label"><span class="dow">Fri</span><span class="date">Feb 05</span></div>
+    <div class="day-content">
+      <div class="topic">Project: R-BioTools background &amp; genome selection</div>
+      <div class="detail"><em>Excessive absence alerts due from instructors.</em></div>
+    </div>
+  </div>
+</div>
+
+<div class="week-block">
+  <div class="week-label">Week 5 &mdash; Feb 8 week</div>
+
+  <div class="day-row">
+    <div class="day-label"><span class="dow">Mon</span><span class="date">Feb 08</span></div>
+    <div class="day-content">
+      <div class="topic">Lecture 8: Influenza &mdash; millions of segmented genomes</div>
+      <div class="detail">The flu database. Eight segments that reassort independently &mdash; why phylogenetics gets complicated. H5N1 in dairy cattle and poultry: what&rsquo;s happening right now, and why Oklahoma is on the front line.</div>
+    </div>
+  </div>
+
+  <div class="day-row">
+    <div class="day-label"><span class="dow">Wed</span><span class="date">Feb 10</span></div>
+    <div class="day-content">
+      <div class="topic">Lecture 9: Influenza &mdash; surveillance and spillover</div>
+      <div class="detail">Genomic epidemiology of H5N1. What do millions of flu genomes tell us about host range, evolution, and risk? Connecting sequence data to public health decisions.</div>
+    </div>
+  </div>
+
+  <div class="day-row day-fri">
+    <div class="day-label"><span class="dow">Fri</span><span class="date">Feb 12</span></div>
+    <div class="day-content">
+      <div class="topic">Project: Genome list finalized (~12 same species, ~12 diverse)</div>
+    </div>
+  </div>
+</div>
+
+<div class="week-block">
+  <div class="week-label">Week 6 &mdash; Feb 15 week</div>
+
+  <div class="day-row">
+    <div class="day-label"><span class="dow">Mon</span><span class="date">Feb 15</span></div>
+    <div class="day-content">
+      <div class="topic">Lecture 10: HIV &mdash; the quasi-species problem</div>
+      <div class="detail">2 million sequences, 40 years of data. HIV evolves so fast you can watch it within a single patient. What does &ldquo;a genome&rdquo; even mean for a swarm? Quasi-species theory.</div>
+    </div>
+  </div>
+
+  <div class="day-row">
+    <div class="day-label"><span class="dow">Wed</span><span class="date">Feb 17</span></div>
+    <div class="day-content">
+      <div class="topic">Lecture 11: Scaling up &mdash; lessons from three viral case studies</div>
+      <div class="detail">Common themes: alignment-free methods, dimensionality reduction, sampling bias, defining a &ldquo;strain.&rdquo; Transition: same questions, different biology &rarr; bacteria.</div>
+    </div>
+  </div>
+
+  <div class="day-row day-fri">
+    <div class="day-label"><span class="dow">Fri</span><span class="date">Feb 19</span></div>
+    <div class="day-content">
+      <div class="topic">Project: 16S rRNA tree discussion</div>
+      <div class="detail"><span class="due-badge">H1 DUE Feb 18 (before class)</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- UNIT 3 -->
+<div class="unit-header" style="margin-top:1rem;">Unit 3 &mdash; Bacteria: Scaling to Millions of Genomes</div>
+
+<div class="week-block">
+  <div class="week-label">Week 7 &mdash; Feb 22 week</div>
+
+  <div class="day-row">
+    <div class="day-label"><span class="dow">Mon</span><span class="date">Feb 22</span></div>
+    <div class="day-content">
+      <div class="topic">Lecture 12: Introduction to genome atlases</div>
+      <div class="detail">The DNA Structural Atlas. Reading a circular genome visualization. GC content, GC skew, repeat elements, origin of replication. What the atlas reveals that sequence alone cannot.</div>
+    </div>
+  </div>
+
+  <div class="day-row">
+    <div class="day-label"><span class="dow">Wed</span><span class="date">Feb 24</span></div>
+    <div class="day-content">
+      <div class="topic">Lecture 13: Genome atlases &mdash; worked examples</div>
+      <div class="detail">AF074613 and AP018692. Predicting replication origins. Carsten&rsquo;s paper (PMID 11145420). <em>Six-week grades due by noon.</em></div>
+    </div>
+  </div>
+
+  <div class="day-row day-fri">
+    <div class="day-label"><span class="dow">Fri</span><span class="date">Feb 26</span></div>
+    <div class="day-content">
+      <div class="topic">Project: 16S rRNA tree figures &amp; interpretation</div>
+    </div>
+  </div>
+</div>
+
+<div class="week-block">
+  <div class="week-label">Week 8 &mdash; Mar 1 week</div>
+
+  <div class="day-row">
+    <div class="day-label"><span class="dow">Mon</span><span class="date">Mar 01</span></div>
+    <div class="day-content">
+      <div class="topic">Lecture 14: Sequence alignments and BLAST matrices</div>
+      <div class="detail">What BLAST is actually doing (written in the late 1980s). The BLAST matrix as a whole-genome comparison tool. Reading a matrix: what the patterns mean biologically.</div>
+    </div>
+  </div>
+
+  <div class="day-row">
+    <div class="day-label"><span class="dow">Wed</span><span class="date">Mar 03</span></div>
+    <div class="day-content">
+      <div class="topic">Lecture 15: BLAST at scale &mdash; opportunities and limits</div>
+      <div class="detail">When alignment works and when it fails. Alternative approaches for highly divergent or very large datasets. Protein vs. nucleotide comparisons.</div>
+    </div>
+  </div>
+
+  <div class="day-row day-fri">
+    <div class="day-label"><span class="dow">Fri</span><span class="date">Mar 05</span></div>
+    <div class="day-content">
+      <div class="topic">Project: BLAST matrix work session</div>
+      <div class="detail"><span class="due-badge">H2 DUE (before class)</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="week-block">
+  <div class="week-label">Week 9 &mdash; Mar 8 week</div>
+
+  <div class="day-row">
+    <div class="day-label"><span class="dow">Mon</span><span class="date">Mar 08</span></div>
+    <div class="day-content">
+      <div class="topic">Lecture 16: Codon usage and proteome comparisons</div>
+      <div class="detail">Why codon usage varies across genomes. What it reveals about evolutionary history, expression levels, and horizontal gene transfer.</div>
+    </div>
+  </div>
+
+  <div class="day-row">
+    <div class="day-label"><span class="dow">Wed</span><span class="date">Mar 10</span></div>
+    <div class="day-content">
+      <div class="topic">Lecture 17: Pfam domains across millions of genomes</div>
+      <div class="detail">The ProdMX approach &mdash; comparing &gt;1 million bacterial proteomes using sparse binary matrices. What patterns emerge at this scale that you can&rsquo;t see in small datasets?</div>
+    </div>
+  </div>
+
+  <div class="day-row day-fri">
+    <div class="day-label"><span class="dow">Fri</span><span class="date">Mar 12</span></div>
+    <div class="day-content">
+      <div class="topic">Project: BLAST matrices &amp; codon usage work session</div>
+    </div>
+  </div>
+</div>
+
+<div class="spring-break">&#x1F338; Spring Break &mdash; March 15&ndash;19 &mdash; No classes &#x1F338;</div>
+
+<div class="week-block">
+  <div class="week-label">Week 10 &mdash; Mar 22 week</div>
+
+  <div class="day-row">
+    <div class="day-label"><span class="dow">Mon</span><span class="date">Mar 22</span></div>
+    <div class="day-content">
+      <div class="topic">Lecture 18: Pan-genomes and core genomes</div>
+      <div class="detail">What is a pan-genome? The core/accessory/unique partition. What it means that bacterial pan-genomes are &ldquo;open.&rdquo; Heaps&rsquo; law and what it predicts.</div>
+    </div>
+  </div>
+
+  <div class="day-row">
+    <div class="day-label"><span class="dow">Wed</span><span class="date">Mar 24</span></div>
+    <div class="day-content">
+      <div class="topic">Lecture 19: Pan-genomes &mdash; biological implications</div>
+      <div class="detail">Core genes as the (approximate) definition of a species. Accessory genes as the reservoir of adaptability. Horizontal gene transfer as the engine of diversity.</div>
+    </div>
+  </div>
+
+  <div class="day-row day-fri">
+    <div class="day-label"><span class="dow">Fri</span><span class="date">Mar 26</span></div>
+    <div class="day-content">
+      <div class="topic">Project: Pan- and core-genome work session</div>
+      <div class="detail"><span class="due-badge">H3 DUE (before class)</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="week-block">
+  <div class="week-label">Week 11 &mdash; Mar 29 week</div>
+
+  <div class="day-row">
+    <div class="day-label"><span class="dow">Mon</span><span class="date">Mar 29</span></div>
+    <div class="day-content">
+      <div class="topic">Lecture 20: Bacterial taxonomy &mdash; the good, the bad, and the ugly</div>
+      <div class="detail">Species concepts in bacteria. 16S rRNA: what it can and cannot tell you. Average nucleotide identity (ANI). Why bacterial taxonomy is a mess, and why it matters.</div>
+    </div>
+  </div>
+
+  <div class="day-row">
+    <div class="day-label"><span class="dow">Wed</span><span class="date">Mar 31</span></div>
+    <div class="day-content">
+      <div class="topic">Lecture 21: 1.5 million Salmonella genomes</div>
+      <div class="detail">The largest bacterial genomic epidemiology dataset. How do you find signal in 1.5 million sequences? Foodborne illness surveillance and what genomics changed.</div>
+    </div>
+  </div>
+
+  <div class="day-row day-fri">
+    <div class="day-label"><span class="dow">Fri</span><span class="date">Apr 02</span></div>
+    <div class="day-content">
+      <div class="topic">Project: Codon usage work session</div>
+      <div class="detail"><span class="due-badge">H4 DUE (before class)</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- UNIT 4 -->
+<div class="unit-header" style="margin-top:1rem;">Unit 4 &mdash; Microbial Communities: The Full Picture</div>
+
+<div class="week-block">
+  <div class="week-label">Week 12 &mdash; Apr 5 week</div>
+
+  <div class="day-row">
+    <div class="day-label"><span class="dow">Mon</span><span class="date">Apr 05</span></div>
+    <div class="day-content">
+      <div class="topic">Lecture 22: The microbiome &mdash; beyond bacteria</div>
+      <div class="detail">The gut as an ecosystem: bacteria, archaea, viruses (phage), fungi. The virome as the dark matter of the microbiome. Why archaea are massively underappreciated. The mycobiome.</div>
+    </div>
+  </div>
+
+  <div class="day-row">
+    <div class="day-label"><span class="dow">Wed</span><span class="date">Apr 07</span></div>
+    <div class="day-content">
+      <div class="topic">Lecture 23: The gut-brain axis</div>
+      <div class="detail">How microbial communities communicate with the nervous system. What the genomic evidence looks like. What we know and what we don&rsquo;t &mdash; an honest assessment.</div>
+    </div>
+  </div>
+
+  <div class="day-row day-fri">
+    <div class="day-label"><span class="dow">Fri</span><span class="date">Apr 09</span></div>
+    <div class="day-content">
+      <div class="topic">Project: Genome atlas work session</div>
+      <div class="detail"><em>W Drop/Withdraw Deadline.</em></div>
+    </div>
+  </div>
+</div>
+
+<div class="week-block">
+  <div class="week-label">Week 13 &mdash; Apr 12 week</div>
+
+  <div class="day-row">
+    <div class="day-label"><span class="dow">Mon</span><span class="date">Apr 12</span></div>
+    <div class="day-content">
+      <div class="topic">Lecture 24: Microbial community genomics at scale</div>
+      <div class="detail">Metagenomics &mdash; sequencing communities without culturing. The assembly problem. Binning. What you can and cannot learn about a community from shotgun sequencing.</div>
+    </div>
+  </div>
+
+  <div class="day-row">
+    <div class="day-label"><span class="dow">Wed</span><span class="date">Apr 14</span></div>
+    <div class="day-content">
+      <div class="topic">Lecture 25: One Health &mdash; connecting the dots</div>
+      <div class="detail">From John Snow&rsquo;s map to genomic epidemiology at global scale. CGE &rarr; COMPARE &rarr; VEO &rarr; GPAP &rarr; INTERACT. The underlying question: how do we scale comparison to millions of genomes and extract useful information?</div>
+    </div>
+  </div>
+
+  <div class="day-row day-fri">
+    <div class="day-label"><span class="dow">Fri</span><span class="date">Apr 16</span></div>
+    <div class="day-content">
+      <div class="topic">Project: Genome atlas work session (continued)</div>
+      <div class="detail"><span class="due-badge">H5 DUE (before class)</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- UNIT 5 -->
+<div class="unit-header" style="margin-top:1rem;">Unit 5 &mdash; Student Presentations</div>
+
+<div class="week-block">
+  <div class="week-label">Week 14 &mdash; Apr 19 week</div>
+
+  <div class="day-row">
+    <div class="day-label"><span class="dow">Mon</span><span class="date">Apr 19</span></div>
+    <div class="day-content">
+      <div class="topic">Lecture 26: Wrap-up and synthesis</div>
+      <div class="detail">What have we learned? The scaling problem revisited. From 4 letters to Avogadro&rsquo;s number. The murmuration.</div>
+    </div>
+  </div>
+
+  <div class="day-row">
+    <div class="day-label"><span class="dow">Wed</span><span class="date">Apr 21</span></div>
+    <div class="day-content">
+      <div class="topic">Student presentations &mdash; group 1</div>
+    </div>
+  </div>
+
+  <div class="day-row day-fri">
+    <div class="day-label"><span class="dow">Fri</span><span class="date">Apr 23</span></div>
+    <div class="day-content">
+      <div class="topic">Student presentations &mdash; group 2</div>
+      <div class="detail"><em>Assigned W or F Withdrawal Deadline.</em></div>
+    </div>
+  </div>
+</div>
+
+<div class="week-block" style="margin-bottom:1rem;">
+  <div class="week-label">Week 15 &mdash; Apr 26 week (last week of class)</div>
+
+  <div class="day-row">
+    <div class="day-label"><span class="dow">Mon</span><span class="date">Apr 26</span></div>
+    <div class="day-content">
+      <div class="topic">Student presentations &mdash; group 3</div>
+    </div>
+  </div>
+
+  <div class="day-row">
+    <div class="day-label"><span class="dow">Wed</span><span class="date">Apr 28</span></div>
+    <div class="day-content">
+      <div class="topic">Student presentations &mdash; group 4</div>
+    </div>
+  </div>
+
+  <div class="day-row day-fri">
+    <div class="day-label"><span class="dow">Fri</span><span class="date">Apr 30</span></div>
+    <div class="day-content">
+      <div class="topic">Student presentations &mdash; group 5 / Course wrap-up</div>
+      <div class="detail"><strong>Last day of class.</strong> &nbsp; <span class="due-badge">FINAL PROJECT DUE: Wed May 6</span></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════
+     POLICIES
+     ══════════════════════════════════════════════ -->
+<h2 id="policies">Course Policies</h2>
+
+<h3>Attendance</h3>
+<div class="policy-box">
+  Life happens &mdash; people get sick, things come up. Absences for illness or personal reasons are fine, but please let me know ahead of time (or as soon as possible) so I can help you stay caught up. Attending and participating in class results in deeper learning and better prepares you for success on assignments and assessments.
+</div>
+
+<h3>AI Usage</h3>
+<div class="policy-box">
+  Daily use of AI tools such as Claude, ChatGPT, or Google Gemini is expected and encouraged, as these can help with homework assignments and coding problems. Appropriate uses include troubleshooting R-BioTools installation, getting background information on genomic topics, brainstorming ideas, generating practice questions, and checking writing for grammatical errors. It would not be appropriate to use AI to completely produce or manufacture written work without personal effort, as this constitutes an academic integrity violation. Whenever AI is used in any project or assignment, acknowledge it explicitly and communicate the tool&rsquo;s limitations.
+</div>
+
+<h3>Academic Integrity</h3>
+<div class="policy-box">
+  OSU is committed to maintaining the highest standards of integrity. Violations include unauthorized collaboration, plagiarism, multiple submissions, cheating, fabricating information, or helping another person cheat. Assignments should not be uploaded to note-sharing websites. If you are unsure whether something is a violation, please ask. Contact the Office of Academic Affairs at 101 Whitehurst, 405-744-5627, or <a href="mailto:academics@okstate.edu">academics@okstate.edu</a>. Full policy: <a href="http://academicintegrity.okstate.edu">academicintegrity.okstate.edu</a>.
+</div>
+
+<h3>Accessibility &amp; Accommodations</h3>
+<div class="policy-box">
+  If you believe you qualify for academic accommodations, contact Student Accessibility Services (Seretean Wellness Center, 1514 W. Hall of Fame Ave. #103; 405-744-7116; <a href="https://accessibility.okstate.edu">accessibility.okstate.edu</a>). Please advise me of your accommodation needs as soon as possible.
+</div>
+
+<h3>Equal Opportunity</h3>
+<div class="policy-box">
+  OSU is committed to maintaining a learning environment free from discriminatory conduct. For concerns related to sexual misconduct or discrimination, contact the Title IX Coordinator (405-744-9153) or the Student Counseling Center (405-744-5472). See <a href="https://1is2many.okstate.edu">1is2many.okstate.edu</a>.
+</div>
+
+<h3>Copyright &amp; Course Materials</h3>
+<div class="policy-box">
+  Course materials may not be published, sold, or used for purposes other than OSU-related individual or group study without written permission. Lectures should not be recorded without permission from the instructor.
+</div>
+
+<p style="margin-top:1.5rem; font-size:0.85rem; color:var(--osu-mid);">
+  Additional policies and information, including the full academic integrity policy, are available in the
+  <a href="https://academicaffairs.okstate.edu/student-support/">OSU Syllabus Attachment for Spring 2027</a> on Canvas.
+</p>
+
+</main>
+
+<footer>
+  CBSC 5233 &mdash; High-throughput Comparative Genomics &mdash; Spring 2027 &mdash;
+  Oklahoma State University, Department of Physiological Sciences &mdash;
+  <a href="mailto:david.ussery@okstate.edu">david.ussery@okstate.edu</a>
+  &nbsp;&nbsp;|&nbsp;&nbsp;
+  Last updated November 2026
+</footer>
+
+</body>
+</html>
